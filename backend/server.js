@@ -6,6 +6,7 @@ import rateLimit from 'express-rate-limit';
 
 import connectDB from './config/db.js';
 import authRoutes from './routes/authRoutes.js';
+import complaintRoutes from './routes/complaintRoutes.js';
 
 dotenv.config();
 
@@ -55,6 +56,7 @@ app.get('/api/health', (req, res) => {
 
 // Authentication routes
 app.use('/api/auth', authRoutes);
+app.use('/api/complaints', complaintRoutes);
 
 // 404 handler
 app.use((req, res) => {
