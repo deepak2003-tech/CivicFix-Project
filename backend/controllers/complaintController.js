@@ -1,9 +1,11 @@
-
 import Complaint from '../models/Complaint.js';
 import Notification from '../models/Notification.js';
+import uploadImage from '../utils/uploadImage.js';
 
 // Create a new complaint
 export const createComplaint = async (req, res) => {
+  let uploadedImage = null;
+
   try {
     const {
       category,
@@ -27,6 +29,23 @@ export const createComplaint = async (req, res) => {
       });
     }
 
+    if (
+      !Number.isFinite(Number(latitude)) ||
+      !Number.isFinite(Number(longitude))
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: 'Invalid GPS coordinates.'
+      });
+    }
+
+    let imageUrl = '';
+
+    if (req.file) {
+      uploadedImage = await uploadImage(req.file.buffer);
+      imageUrl = uploadedImage.url;
+    }
+
     const complaint = await Complaint.create({
       userId: req.user._id,
       category,
@@ -34,7 +53,8 @@ export const createComplaint = async (req, res) => {
       description,
       latitude: Number(latitude),
       longitude: Number(longitude),
-      address
+      address,
+      imageUrl
     });
 
     res.status(201).json({
@@ -43,9 +63,19 @@ export const createComplaint = async (req, res) => {
       complaint
     });
   } catch (error) {
+    if (uploadedImage?.publicId) {
+      const cloudinary = (await import('cloudinary')).v2;
+
+      try {
+        await cloudinary.uploader.destroy(uploadedImage.publicId);
+      } catch (cleanupError) {
+        console.error('Image cleanup failed:', cleanupError.message);
+      }
+    }
+
     res.status(400).json({
       success: false,
-      message: error.message
+      message: error.message || 'Unable to submit complaint.'
     });
   }
 };
@@ -74,7 +104,6 @@ export const getMyComplaints = async (req, res) => {
 export const getAllComplaints = async (req, res) => {
   try {
     const { status, category } = req.query;
-
     const filter = {};
 
     if (status) filter.status = status;
