@@ -8,6 +8,7 @@ import connectDB from './config/db.js';
 import authRoutes from './routes/authRoutes.js';
 import complaintRoutes from './routes/complaintRoutes.js';
 import notificationRoutes from './routes/notificationRoutes.js';
+import multer from 'multer';
 
 dotenv.config();
 
@@ -69,14 +70,35 @@ app.use((req, res) => {
 });
 
 // Error handler
+
 app.use((err, req, res, next) => {
   console.error(err.message);
+
+  if (err instanceof multer.MulterError) {
+    const message =
+      err.code === 'LIMIT_FILE_SIZE'
+        ? 'Image must not exceed 5 MB.'
+        : 'Invalid file upload.';
+
+    return res.status(400).json({
+      success: false,
+      message
+    });
+  }
+
+  if (err.message.includes('Only JPEG, PNG and WebP')) {
+    return res.status(400).json({
+      success: false,
+      message: err.message
+    });
+  }
 
   res.status(500).json({
     success: false,
     message: 'Internal server error'
   });
 });
+
 
 // Connect database and start server
 const startServer = async () => {
