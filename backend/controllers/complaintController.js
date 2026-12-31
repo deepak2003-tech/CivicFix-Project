@@ -104,6 +104,37 @@ export const getMyComplaints = async (req, res) => {
 export const getAllComplaints = async (req, res) => {
   try {
     const { status, category } = req.query;
+
+    const allowedStatuses = [
+      'Pending',
+      'In Progress',
+      'Resolved',
+      'Rejected'
+    ];
+
+    const allowedCategories = [
+      'Potholes',
+      'Garbage',
+      'Water Leakage',
+      'Drainage',
+      'Street Lights',
+      'Other'
+    ];
+
+    if (status && !allowedStatuses.includes(status)) {
+      return res.status(400).json({
+        success: false,
+        message: 'Invalid status filter.'
+      });
+    }
+
+    if (category && !allowedCategories.includes(category)) {
+      return res.status(400).json({
+        success: false,
+        message: 'Invalid category filter.'
+      });
+    }
+
     const filter = {};
 
     if (status) filter.status = status;
@@ -113,13 +144,16 @@ export const getAllComplaints = async (req, res) => {
       .populate('userId', 'name email')
       .sort({ createdAt: -1 });
 
-    res.status(200).json({
+    return res.status(200).json({
       success: true,
       count: complaints.length,
       complaints
     });
+
   } catch (error) {
-    res.status(500).json({
+    console.error('Fetch complaints error:', error);
+
+    return res.status(500).json({
       success: false,
       message: 'Unable to fetch complaints.'
     });
