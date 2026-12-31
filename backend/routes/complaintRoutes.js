@@ -1,4 +1,3 @@
-
 import express from 'express';
 
 import {
@@ -10,11 +9,17 @@ import {
 } from '../controllers/complaintController.js';
 
 import { protect, adminOnly } from '../middleware/auth.js';
+import upload from '../middleware/upload.js';
 
 const router = express.Router();
 
-// Citizen: submit a complaint
-router.post('/', protect, createComplaint);
+// Citizen: submit a complaint with an optional photo
+router.post(
+  '/',
+  protect,
+  upload.single('photo'),
+  createComplaint
+);
 
 // Citizen: view own complaints
 router.get('/my', protect, getMyComplaints);
