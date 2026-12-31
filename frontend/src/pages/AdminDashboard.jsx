@@ -9,6 +9,7 @@ import {
 } from 'lucide-react';
 
 import api from '../services/api';
+import ComplaintMap from '../components/ComplaintMap.jsx';
 import { useAuth } from '../context/AuthContext';
 
 const AdminDashboard = () => {
@@ -210,6 +211,16 @@ const AdminDashboard = () => {
             </button>
           ))}
 
+        </div>
+        <div className="bg-white rounded-xl shadow-sm p-5 mb-8">
+            <h2 className="text-xl font-bold text-slate-900 mb-4">
+                Complaint Locations
+            </h2>
+
+            <ComplaintMap
+                complaints={complaints}
+                height="450px"
+            />
         </div>
 
         <div className="bg-white rounded-xl shadow-sm p-5 mb-6">
