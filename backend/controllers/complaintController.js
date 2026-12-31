@@ -182,6 +182,19 @@ export const updateComplaintStatus = async (req, res) => {
       });
     }
 
+    if (
+      adminRemarks !== undefined &&
+      (
+        typeof adminRemarks !== 'string' ||
+        adminRemarks.length > 1000
+      )
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: 'Remarks must be text and cannot exceed 1000 characters.'
+      });
+    }
+
     const complaint = await Complaint.findById(req.params.id);
 
     if (!complaint) {
@@ -196,11 +209,16 @@ export const updateComplaintStatus = async (req, res) => {
     complaint.status = status;
 
     if (adminRemarks !== undefined) {
-      complaint.adminRemarks = adminRemarks;
+      complaint.adminRemarks = adminRemarks.trim();
     }
 
-    complaint.resolvedAt =
-      status === 'Resolved' ? new Date() : null;
+    if (status === 'Resolved') {
+      if (complaint.status !== 'Resolved' || !complaint.resolvedAt) {
+        complaint.resolvedAt = new Date();
+      }
+    } else {
+      complaint.resolvedAt = null;
+    }
 
     await complaint.save();
 
@@ -214,15 +232,18 @@ export const updateComplaintStatus = async (req, res) => {
       });
     }
 
-    res.status(200).json({
+    return res.status(200).json({
       success: true,
       message: 'Complaint status updated successfully.',
       complaint
     });
+
   } catch (error) {
-    res.status(400).json({
+    console.error('Update complaint status error:', error);
+
+    return res.status(500).json({
       success: false,
-      message: error.message
+      message: 'Unable to update complaint status.'
     });
   }
 };
