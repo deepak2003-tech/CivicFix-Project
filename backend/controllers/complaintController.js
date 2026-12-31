@@ -247,13 +247,14 @@ export const updateComplaintStatus = async (req, res) => {
     }
 
     if (status === 'Resolved') {
-      if (complaint.status !== 'Resolved' || !complaint.resolvedAt) {
-        complaint.resolvedAt = new Date();
-      }
-    } else {
-      complaint.resolvedAt = null;
-    }
+  if (!complaint.resolvedAt) {
+    complaint.resolvedAt = new Date();
+  }
+} else {
+  complaint.resolvedAt = null;
+}
 
+complaint.status = status;
     await complaint.save();
 
     if (statusChanged) {
